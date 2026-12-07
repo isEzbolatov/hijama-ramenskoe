@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContactChannel {
+  WHATSAPP
+  TELEGRAM
+  PHONE
+}
+
+enum BookingSource {
+  WEB
+  TELEGRAM_MINI_APP
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  CANCELLED_BY_CLIENT
+  CANCELLED_BY_MASTER
+}
+
+model Master {
+  id                   String            @id @default(cuid())
+  slug                 String            @unique
+  displayName          String
+  city                 String
+  addressNote          String
+  phone                String
+  whatsappPhone        String
+  telegramUsername     String?
+  telegramChatId       String?
+  timezone             String            @default("Europe/Moscow")
+  slotStepMinutes      Int               @default(60)
+  prepAssistantEnabled Boolean           @default(true)
+  prepTopics           Json
+  disclaimerText       String
+  adminLogin           String            @unique
+  passwordHash         String
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  sessions  AdminSession[]
+  services  Service[]
+  schedules WorkingSchedule[]
+  blocks    BlockedSlot[]
+  bookings  Booking[]
+}
+
+model AdminSession {
+  id        String   @id @default(cuid())
+  masterId  String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  master Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@index([masterId])
+}
+
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+
+  @@index([windowStart])
+}
+
+model Service {
+  id              String    @id @default(cuid())
+  masterId        String
+  title           String
+  description     String
+  durationMinutes Int
+  sortOrder       Int       @default(0)
+  isActive        Boolean   @default(true)
+
+  master   Master    @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([masterId, isActive, sortOrder])
+}
+
+model WorkingSchedule {
+  id                String  @id @default(cuid())
+  masterId          String
+  dayOfWeek         Int
+  isWorking         Boolean @default(true)
+  startMinutes      Int
+  endMinutes        Int
+  breakStartMinutes Int?
+  breakEndMinutes   Int?
+
+  master Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@unique([masterId, dayOfWeek])
+}
+
+model BlockedSlot {
+  id        String   @id @default(cuid())
+  masterId  String
+  startAt   DateTime
+  endAt     DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+
+  master Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@index([masterId, startAt, endAt])
+}
+
+model Booking {
+  id               String         @id @default(cuid())
+  masterId         String
+  serviceId        String
+  cancelToken      String         @unique
+  clientName       String
+  clientPhone      String
+  contactChannel   ContactChannel
+  telegramUserId   String?
+  telegramUsername String?
+  comment          String?
+  source           BookingSource  @default(WEB)
+  status           BookingStatus  @default(NEW)
+  startAt          DateTime
+  endAt            DateTime
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  master  Master  @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([masterId, startAt, endAt, status])
+}

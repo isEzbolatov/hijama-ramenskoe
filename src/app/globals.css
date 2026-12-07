@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --surface-ground: #f4f5ee;
+  --surface-card: #ffffff;
+  --surface-muted: #eaece0;
+  --ink-primary: #1f2612;
+  --ink-secondary: #4e553d;
+  --brand-olive: #334014;
+  --brand-olive-hover: #26310e;
+  --brand-leaf: #627319;
+  --brand-cedar: #8c5a3c;
+  --border-subtle: rgba(38, 49, 14, 0.1);
+}
+
+::selection {
+  background-color: #334014;
+  color: #ffffff;
+}
+
+input,
+textarea,
+select {
+  caret-color: #334014;
+}
+
+:focus-visible {
+  outline: 2px solid #334014;
+  outline-offset: 2px;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.branja-ambient {
+  background: linear-gradient(
+    210deg,
+    #e5e8d6 0%,
+    #eef0e5 22%,
+    #f4f5ee 48%,
+    #f4f5ee 100%
+  );
+}
+
+.branja-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #e4e6d9,
+    #e4e6d9 3px,
+    #f1f2ea 3px,
+    #f1f2ea 7px
+  );
+}
+
+.forest-header-bg {
+  background: linear-gradient(
+    155deg,
+    #25300f 0%,
+    #314014 68%,
+    #3e4d18 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
