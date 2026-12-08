@@ -105,7 +105,15 @@ export function BookingsTab({ master, mobileSheetOpen, onMobileSheetOpenChange, 
               />
             </label>
 
-            <div className="inline-flex rounded-full border border-[#26310E]/10 bg-[#EAECE0] p-1">
+            <div className="relative grid grid-cols-2 rounded-full border border-[#26310E]/10 bg-[#EAECE0] p-1">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-1">
+                <motion.div
+                  initial={false}
+                  animate={{ x: ctrl.effectiveMode === "hours" ? "0%" : "100%" }}
+                  transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                  className="h-full w-1/2 rounded-full bg-[#334014]"
+                />
+              </div>
               {(
                 [
                   { id: "hours", label: "На день" },
@@ -125,19 +133,11 @@ export function BookingsTab({ master, mobileSheetOpen, onMobileSheetOpenChange, 
                       }
                       ctrl.setViewMode(tab.id);
                     }}
-                    className={`relative min-h-[34px] cursor-pointer rounded-full px-3 text-xs font-semibold transition active:scale-[0.96] ${
+                    className={`relative z-10 min-h-[34px] cursor-pointer whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors duration-150 active:scale-[0.96] ${
                       active ? "text-white" : "text-[#4E553D] hover:text-[#1F2612]"
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="bookings-view-pill"
-                        transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-[#334014]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
+                    {tab.label}
                   </button>
                 );
               })}

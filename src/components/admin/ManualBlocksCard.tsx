@@ -115,7 +115,15 @@ export function ManualBlocksCard({ timezone }: { timezone: string }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F4F5EE] p-1">
+        <div className="relative grid grid-cols-2 rounded-full bg-[#F4F5EE] p-1">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-1">
+            <motion.div
+              initial={false}
+              animate={{ x: fullDay ? "0%" : "100%" }}
+              transition={{ type: "spring", stiffness: 440, damping: 34 }}
+              className="h-full w-1/2 rounded-full bg-[#334014]"
+            />
+          </div>
           {(
             [
               { full: true, label: "Весь день" },
@@ -129,19 +137,11 @@ export function ManualBlocksCard({ timezone }: { timezone: string }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFullDay(item.full)}
-                className={`relative min-h-[40px] cursor-pointer rounded-full text-xs font-semibold transition active:scale-[0.97] ${
+                className={`relative z-10 min-h-[40px] cursor-pointer rounded-full text-xs font-semibold transition-colors duration-150 active:scale-[0.97] ${
                   active ? "text-white" : "text-[#4E553D] hover:text-[#1F2612]"
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="blocks-mode-pill"
-                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-[#334014]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
+                {item.label}
               </button>
             );
           })}

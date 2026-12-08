@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -176,21 +175,13 @@ export function SettingsTab({ slug }: { slug: string }) {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setValue("slotStepMinutes", step, { shouldDirty: true, shouldValidate: true })}
-                        className={`relative min-h-[34px] flex-1 cursor-pointer whitespace-nowrap rounded-full px-2 text-xs font-semibold tabular-nums transition active:scale-[0.96] ${
+                        className={`min-h-[34px] flex-1 cursor-pointer whitespace-nowrap rounded-full px-2 text-xs font-semibold tabular-nums transition-all duration-200 ease-out active:scale-[0.96] ${
                           active
-                            ? "text-white"
+                            ? "bg-[#334014] text-white shadow-sm"
                             : "text-[#4E553D] hover:text-[#1F2612]"
                         }`}
                       >
-                        {active && (
-                          <motion.span
-                            layoutId="settings-step-pill"
-                            transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                            className="absolute inset-0 rounded-full bg-[#334014] shadow-sm"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="relative z-10">{step} мин</span>
+                        {step} мин
                       </button>
                     );
                   })}

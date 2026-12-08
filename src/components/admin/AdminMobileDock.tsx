@@ -29,6 +29,8 @@ export function AdminMobileDock({
   onSelectTab,
   onQuickAdd
 }: AdminMobileDockProps) {
+  const activeIndex = Math.max(0, tabs.findIndex((t) => t.id === activeTab));
+
   return (
     <AnimatePresence>
       {visible && (
@@ -41,8 +43,17 @@ export function AdminMobileDock({
         >
           <nav
             aria-label="Нижняя навигация кабинета"
-            className="grid flex-1 grid-cols-4 rounded-full border border-[#26310E]/12 bg-white/95 p-1 shadow-[0_16px_34px_-12px_rgba(31,38,18,0.28)] backdrop-blur-md"
+            className="relative grid flex-1 grid-cols-4 rounded-full border border-[#26310E]/12 bg-white/95 p-1 shadow-[0_16px_34px_-12px_rgba(31,38,18,0.28)] backdrop-blur-md"
           >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-1">
+              <motion.div
+                initial={false}
+                animate={{ x: `${activeIndex * 100}%` }}
+                transition={SPRING}
+                className="h-full w-1/4 rounded-full bg-[#334014]"
+              />
+            </div>
+
             {tabs.map(({ id, mobileLabel, Icon }) => {
               const isActive = activeTab === id;
               return (
@@ -51,22 +62,14 @@ export function AdminMobileDock({
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onSelectTab(id)}
-                  className={`relative flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition active:scale-[0.95] ${
+                  className={`relative z-10 flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors duration-150 active:scale-[0.95] ${
                     isActive ? "text-white" : "text-[#4E553D] hover:text-[#1F2612]"
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="mobile-dock-pill"
-                      transition={SPRING}
-                      className="absolute inset-0 rounded-full bg-[#334014]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon className="relative z-10 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="relative z-10">{mobileLabel}</span>
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{mobileLabel}</span>
                   {id === "bookings" && newBookingsCount > 0 && !isActive && (
-                    <span className="absolute right-3 top-1.5 z-10 h-2 w-2 rounded-full bg-[#8C5A3C]" />
+                    <span className="absolute right-3 top-1.5 h-2 w-2 rounded-full bg-[#8C5A3C]" />
                   )}
                 </button>
               );

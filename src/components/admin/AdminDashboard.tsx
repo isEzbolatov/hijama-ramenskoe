@@ -29,7 +29,7 @@ const TABS: Array<{ id: AdminTab; label: string; mobileLabel: string; Icon: type
   { id: "settings", label: "Настройки", mobileLabel: "Ещё", Icon: SlidersHorizontal }
 ];
 
-const PILL_SPRING = { type: "spring" as const, stiffness: 430, damping: 34 };
+const PILL_TAP = { scale: 0.97 };
 
 export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
   const router = useRouter();
@@ -58,6 +58,7 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
   function handleTabChange(nextTab: AdminTab) {
     setDetailSheetOpen(false);
     setActiveTab(nextTab);
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function openQuickSheet(preset: QuickActionPreset) {
@@ -106,29 +107,21 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
                     type="button"
                     aria-current={isActive ? "page" : undefined}
                     onClick={() => handleTabChange(id)}
-                    className={`relative flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 text-xs font-semibold transition active:scale-[0.98] ${
-                      isActive ? "text-white" : "text-[#E3EAD2]/80 hover:bg-white/8 hover:text-white"
+                    className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 text-xs font-semibold transition-colors duration-150 active:scale-[0.98] ${
+                      isActive ? "bg-white/16 text-white" : "text-[#E3EAD2]/80 hover:bg-white/8 hover:text-white"
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="admin-sidebar-pill"
-                        transition={PILL_SPRING}
-                        className="absolute inset-0 rounded-2xl bg-white/16"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center gap-2.5">
+                    <span className="flex items-center gap-2.5">
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                       {label}
                     </span>
                     {id === "bookings" && newBookingsCount > 0 && (
-                      <span className="relative z-10 rounded-full bg-[#8C5A3C] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                      <span className="rounded-full bg-[#8C5A3C] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                         {newBookingsCount}
                       </span>
                     )}
                     {id === "services" && servicesList.length > 0 && (
-                      <span className="relative z-10 text-[11px] text-[#E3EAD2]/70 tabular-nums">
+                      <span className="text-[11px] text-[#E3EAD2]/70 tabular-nums">
                         {servicesList.length}
                       </span>
                     )}
@@ -141,7 +134,7 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
           <div className="space-y-2">
             <motion.button
               type="button"
-              whileTap={{ scale: 0.97 }}
+              whileTap={PILL_TAP}
               onClick={() => openQuickSheet({ mode: "book" })}
               className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#8C5A3C] px-4 text-xs font-semibold text-white shadow-md transition hover:bg-[#774B30]"
             >
