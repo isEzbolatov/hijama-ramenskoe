@@ -71,7 +71,7 @@ export default function AdminLoginPage() {
       <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[400px] flex-col justify-center px-4 py-10">
-        <div className="rounded-[28px] border border-[#26310E]/10 bg-white p-6 shadow-[0_20px_44px_-24px_rgba(31,38,18,0.22)]">
+        <div className="enter-hero rounded-[28px] border border-[#26310E]/10 bg-white p-6 shadow-[0_20px_44px_-24px_rgba(31,38,18,0.22)]">
           <BrandLogo alt="Кабинет мастера" sizeClass="h-12 w-12" ringClass="ring-2 ring-[#334014]/20" />
 
           <h1 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.025em] text-[#1F2612]">

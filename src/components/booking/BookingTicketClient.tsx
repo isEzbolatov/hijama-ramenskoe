@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowLeft, CheckCircle2, Clock, MessageCircle, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -84,7 +83,7 @@ export function BookingTicketClient({ initialTicket }: { initialTicket: PublicTi
       <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto w-full max-w-[440px] px-4 pb-20 pt-8">
-        <div className="mb-4 flex items-center gap-3 px-1">
+        <div className="enter-drop mb-4 flex items-center gap-3 px-1">
           <BrandLogo alt={ticket.master.displayName} sizeClass="h-10 w-10" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[#1F2612]">{ticket.master.displayName}</p>
@@ -92,12 +91,7 @@ export function BookingTicketClient({ initialTicket }: { initialTicket: PublicTi
           </div>
         </div>
 
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24 }}
-          className="rounded-[28px] border border-[#26310E]/10 bg-white p-5 shadow-[0_20px_44px_-24px_rgba(31,38,18,0.22)]"
-        >
+        <section className="enter-hero enter-d1 rounded-[28px] border border-[#26310E]/10 bg-white p-5 shadow-[0_20px_44px_-24px_rgba(31,38,18,0.22)]">
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${badge.cls}`}>
             <badge.Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {badge.label}
@@ -192,7 +186,7 @@ export function BookingTicketClient({ initialTicket }: { initialTicket: PublicTi
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Выбрать другое время
           </Link>
-        </motion.section>
+        </section>
       </main>
     </div>
   );

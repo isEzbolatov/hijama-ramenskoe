@@ -49,7 +49,7 @@ export function BookingFlow({ master }: BookingFlowProps) {
       <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto w-full max-w-[440px] px-4 pb-24 pt-5">
-        <header className="flex items-center justify-between gap-3">
+        <header className="enter-drop flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogo alt={master.displayName} sizeClass="h-11 w-11" ringClass="ring-2 ring-[#334014]/20 shadow-sm" />
             <div className="min-w-0">
@@ -69,19 +69,19 @@ export function BookingFlow({ master }: BookingFlowProps) {
           </span>
         </header>
 
-        <h1 className="mt-5 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#1F2612]">
+        <h1 className="enter-rise enter-d1 mt-5 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#1F2612]">
           Выберите процедуру
           <span className="block font-normal text-[#4E553D]">и свободный час</span>
         </h1>
 
-        <div className="relative mt-4 h-[196px] overflow-hidden rounded-[26px] shadow-[0_20px_40px_-20px_rgba(31,38,18,0.34)]">
+        <div className="enter-hero enter-d2 relative mt-4 h-[196px] overflow-hidden rounded-[26px] shadow-[0_20px_40px_-20px_rgba(31,38,18,0.34)]">
           <Image
             src="/visuals/studio-interior.jpg"
             alt="Интерьер кабинета хиджамы, массажа и фитобочки"
             fill
             priority
             sizes="(max-width: 480px) 100vw, 440px"
-            className="object-cover"
+            className="enter-hero-media enter-d2 object-cover"
           />
           <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-b from-[#1F2612]/10 via-[#1F2612]/20 to-[#1C240E]/85 p-4">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#26310E]">
@@ -118,15 +118,17 @@ export function BookingFlow({ master }: BookingFlowProps) {
           </div>
         ) : (
           <>
-            <ServicePicker
-              services={master.services}
-              selectedServiceId={selectedServiceId}
-              onSelect={(id) => {
-                setSelectedServiceId(id);
-                setSelectedSlot(null);
-                setConflictMessage(null);
-              }}
-            />
+            <div className="enter-rise enter-d3">
+              <ServicePicker
+                services={master.services}
+                selectedServiceId={selectedServiceId}
+                onSelect={(id) => {
+                  setSelectedServiceId(id);
+                  setSelectedSlot(null);
+                  setConflictMessage(null);
+                }}
+              />
+            </div>
 
             <AnimatePresence>
               {conflictMessage && (
@@ -143,7 +145,7 @@ export function BookingFlow({ master }: BookingFlowProps) {
               )}
             </AnimatePresence>
 
-            <div ref={calendarSectionRef}>
+            <div ref={calendarSectionRef} className="enter-rise enter-d4">
               {selectedService && (
                 <SlotCalendar
                   key={selectedService.id}
@@ -161,7 +163,7 @@ export function BookingFlow({ master }: BookingFlowProps) {
               )}
             </div>
 
-            <section ref={formSectionRef} aria-labelledby="booking-summary-heading" className="mt-6">
+            <section ref={formSectionRef} aria-labelledby="booking-summary-heading" className="enter-rise enter-d5 mt-6">
               <div className="mb-2.5 flex items-baseline justify-between px-0.5">
                 <h2 id="booking-summary-heading" className="text-[15px] font-semibold text-[#1F2612]">
                   Подтверждение записи
@@ -192,11 +194,13 @@ export function BookingFlow({ master }: BookingFlowProps) {
               </div>
             </section>
 
-            <PrepAssistant
-              enabled={master.prepAssistantEnabled}
-              topics={master.prepTopics}
-              disclaimerText={master.disclaimerText}
-            />
+            <div className="enter-rise enter-d5">
+              <PrepAssistant
+                enabled={master.prepAssistantEnabled}
+                topics={master.prepTopics}
+                disclaimerText={master.disclaimerText}
+              />
+            </div>
           </>
         )}
       </main>

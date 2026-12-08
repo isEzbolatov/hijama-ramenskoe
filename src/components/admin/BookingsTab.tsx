@@ -43,32 +43,34 @@ export function BookingsTab({ master, mobileSheetOpen, onMobileSheetOpenChange, 
 
   return (
     <div className="space-y-4">
-      <BookingsMobileHeader
-        displayName={master.displayName}
-        city={master.city}
-        slug={master.slug}
-        todayStr={ctrl.todayStr}
-        selectedDate={ctrl.selectedDate}
-        weekStartDate={ctrl.weekStart}
-        bookingDatesSet={ctrl.bookingDatesSet}
-        offWeekdaysSet={ctrl.offWeekdaysSet}
-        dayActiveCount={dayActiveCount}
-        newTotalCount={ctrl.newBookingsList.length}
-        freeHoursCount={ctrl.dayTimeline.freeCount}
-        onSelectDate={ctrl.handleSelectDate}
-        onShiftWeek={ctrl.shiftWeek}
-      />
+      <div className="enter-hero">
+        <BookingsMobileHeader
+          displayName={master.displayName}
+          city={master.city}
+          slug={master.slug}
+          todayStr={ctrl.todayStr}
+          selectedDate={ctrl.selectedDate}
+          weekStartDate={ctrl.weekStart}
+          bookingDatesSet={ctrl.bookingDatesSet}
+          offWeekdaysSet={ctrl.offWeekdaysSet}
+          dayActiveCount={dayActiveCount}
+          newTotalCount={ctrl.newBookingsList.length}
+          freeHoursCount={ctrl.dayTimeline.freeCount}
+          onSelectDate={ctrl.handleSelectDate}
+          onShiftWeek={ctrl.shiftWeek}
+        />
 
-      <BookingsDesktopHeader
-        selectedDate={ctrl.selectedDate}
-        weekStart={ctrl.weekStart}
-        bookingDatesSet={ctrl.bookingDatesSet}
-        dayActiveCount={dayActiveCount}
-        newTotalCount={ctrl.newBookingsList.length}
-        freeHoursCount={ctrl.dayTimeline.freeCount}
-        onSelectDate={ctrl.handleSelectDate}
-        onShiftWeek={ctrl.shiftWeek}
-      />
+        <BookingsDesktopHeader
+          selectedDate={ctrl.selectedDate}
+          weekStart={ctrl.weekStart}
+          bookingDatesSet={ctrl.bookingDatesSet}
+          dayActiveCount={dayActiveCount}
+          newTotalCount={ctrl.newBookingsList.length}
+          freeHoursCount={ctrl.dayTimeline.freeCount}
+          onSelectDate={ctrl.handleSelectDate}
+          onShiftWeek={ctrl.shiftWeek}
+        />
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_296px]">
         <div className="@container min-w-0 space-y-3.5">
@@ -80,19 +82,21 @@ export function BookingsTab({ master, mobileSheetOpen, onMobileSheetOpenChange, 
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <BookingsAttentionCard
-                  newBookings={ctrl.newBookingsList}
-                  selectedDate={ctrl.selectedDate}
-                  timezone={master.timezone}
-                  pendingIds={ctrl.pendingIds}
-                  onSelectBooking={openClientModal}
-                  onConfirm={ctrl.confirmBooking}
-                />
+                <div className="enter-rise enter-d1">
+                  <BookingsAttentionCard
+                    newBookings={ctrl.newBookingsList}
+                    selectedDate={ctrl.selectedDate}
+                    timezone={master.timezone}
+                    pendingIds={ctrl.pendingIds}
+                    onSelectBooking={openClientModal}
+                    onConfirm={ctrl.confirmBooking}
+                  />
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="enter-rise enter-d2 flex flex-wrap items-center gap-2">
             <label className="relative min-w-[180px] flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4E553D]" aria-hidden="true" />
               <input
@@ -186,27 +190,29 @@ export function BookingsTab({ master, mobileSheetOpen, onMobileSheetOpenChange, 
           )}
 
           {!ctrl.bookingsQuery.isLoading && !ctrl.bookingsQuery.isError && (
-            <BookingsDayList
-              mode={ctrl.effectiveMode}
-              selectedDate={ctrl.selectedDate}
-              timezone={master.timezone}
-              timelineRows={ctrl.dayTimeline.rows}
-              freeHours={ctrl.freeHours}
-              isWorkingDay={ctrl.dayTimeline.isWorkingDay}
-              filteredList={ctrl.filteredList}
-              visitOrdinalMap={ctrl.visitOrdinalMap}
-              selectedBookingId={ctrl.activeBooking?.id ?? null}
-              pendingBookingIds={ctrl.pendingIds}
-              pendingBlockIds={ctrl.pendingBlockIds}
-              onSelectBooking={openClientModal}
-              onConfirm={ctrl.confirmBooking}
-              onRemoveBlock={ctrl.removeBlock}
-              onQuickAction={onQuickAction}
-            />
+            <div className="enter-rise enter-d3">
+              <BookingsDayList
+                mode={ctrl.effectiveMode}
+                selectedDate={ctrl.selectedDate}
+                timezone={master.timezone}
+                timelineRows={ctrl.dayTimeline.rows}
+                freeHours={ctrl.freeHours}
+                isWorkingDay={ctrl.dayTimeline.isWorkingDay}
+                filteredList={ctrl.filteredList}
+                visitOrdinalMap={ctrl.visitOrdinalMap}
+                selectedBookingId={ctrl.activeBooking?.id ?? null}
+                pendingBookingIds={ctrl.pendingIds}
+                pendingBlockIds={ctrl.pendingBlockIds}
+                onSelectBooking={openClientModal}
+                onConfirm={ctrl.confirmBooking}
+                onRemoveBlock={ctrl.removeBlock}
+                onQuickAction={onQuickAction}
+              />
+            </div>
           )}
         </div>
 
-        <aside className="sticky top-5 hidden lg:block">
+        <aside className="enter-rise enter-d2 sticky top-5 hidden lg:block">
           <BookingsMiniCalendar
             selectedDate={ctrl.selectedDate}
             todayStr={ctrl.todayStr}

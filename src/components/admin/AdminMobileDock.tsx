@@ -35,9 +35,9 @@ export function AdminMobileDock({
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 28, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 22, scale: 0.96 }}
           transition={SPRING}
           className="fixed inset-x-0 bottom-3 z-30 mx-auto flex max-w-[460px] items-center gap-2.5 px-3.5 lg:hidden"
         >

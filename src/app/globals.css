@@ -11,6 +11,11 @@
   --brand-leaf: #627319;
   --brand-cedar: #8c5a3c;
   --border-subtle: rgba(38, 49, 14, 0.1);
+  --enter-base-delay: 460ms;
+}
+
+html[data-steam-done="true"] {
+  --enter-base-delay: 0ms;
 }
 
 ::selection {
@@ -56,7 +61,102 @@ p {
   );
 }
 
+@keyframes enter-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes enter-hero {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.935);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes enter-hero-media {
+  0% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes enter-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) scale(0.968);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.enter-drop {
+  animation: enter-drop 480ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-base-delay) backwards;
+}
+
+.enter-hero {
+  animation: enter-hero 600ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--enter-base-delay) + 50ms) backwards;
+}
+
+.enter-hero-media {
+  animation: enter-hero-media 860ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--enter-base-delay) + 50ms) backwards;
+}
+
+.enter-rise {
+  animation: enter-rise 560ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--enter-base-delay) + 50ms) backwards;
+}
+
+.enter-d1 {
+  animation-delay: calc(var(--enter-base-delay) + 80ms);
+}
+
+.enter-d2 {
+  animation-delay: calc(var(--enter-base-delay) + 150ms);
+}
+
+.enter-d3 {
+  animation-delay: calc(var(--enter-base-delay) + 220ms);
+}
+
+.enter-d4 {
+  animation-delay: calc(var(--enter-base-delay) + 290ms);
+}
+
+.enter-d5 {
+  animation-delay: calc(var(--enter-base-delay) + 360ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .steam-reveal-layer {
+    display: none !important;
+  }
+
+  .enter-drop,
+  .enter-hero,
+  .enter-hero-media,
+  .enter-rise {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
