@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { AmbientOliveBackdrop } from "@/components/AmbientOliveBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
 import { adminLoginSchema } from "@/lib/validation";
 
@@ -67,7 +68,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-[#F4F5EE]">
-      <div aria-hidden="true" className="branja-ambient pointer-events-none fixed inset-0" />
+      <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[400px] flex-col justify-center px-4 py-10">
         <div className="rounded-[28px] border border-[#26310E]/10 bg-white p-6 shadow-[0_20px_44px_-24px_rgba(31,38,18,0.22)]">

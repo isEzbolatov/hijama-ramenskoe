@@ -6,6 +6,7 @@ import { ArrowUpRight, CalendarDays, Clock, LayoutGrid, LogOut, Plus, SlidersHor
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AmbientOliveBackdrop } from "@/components/AmbientOliveBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
 import { adminFetchJson } from "./admin-api";
 import type {
@@ -85,7 +86,7 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-[#F4F5EE]">
-      <div aria-hidden="true" className="branja-ambient pointer-events-none fixed inset-0" />
+      <AmbientOliveBackdrop />
 
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[1320px] gap-6 px-3.5 pb-36 pt-4 sm:px-5 lg:px-6 lg:pb-10 lg:pt-6">
         <aside className="forest-header-bg sticky top-6 hidden h-[calc(100dvh-3rem)] w-[248px] shrink-0 flex-col justify-between rounded-[28px] p-4 text-white shadow-[0_22px_44px_-22px_rgba(31,38,18,0.55)] lg:flex">

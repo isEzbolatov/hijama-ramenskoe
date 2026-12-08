@@ -37,16 +37,6 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-.branja-ambient {
-  background: linear-gradient(
-    210deg,
-    #e5e8d6 0%,
-    #eef0e5 22%,
-    #f4f5ee 48%,
-    #f4f5ee 100%
-  );
-}
-
 .branja-hatch {
   background-image: repeating-linear-gradient(
     -45deg,

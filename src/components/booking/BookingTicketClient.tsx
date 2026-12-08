@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, CheckCircle2, Clock, MessageCircle, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { AmbientOliveBackdrop } from "@/components/AmbientOliveBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ServiceThumb } from "./ServicePicker";
 
@@ -80,7 +81,7 @@ export function BookingTicketClient({ initialTicket }: { initialTicket: PublicTi
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-[#F4F5EE]">
-      <div aria-hidden="true" className="branja-ambient pointer-events-none fixed inset-0" />
+      <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto w-full max-w-[440px] px-4 pb-20 pt-8">
         <div className="mb-4 flex items-center gap-3 px-1">

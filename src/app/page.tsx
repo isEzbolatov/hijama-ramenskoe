@@ -1,12 +1,13 @@
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { AmbientOliveBackdrop } from "@/components/AmbientOliveBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export default function HomePage() {
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-[#F4F5EE]">
-      <div aria-hidden="true" className="branja-ambient pointer-events-none fixed inset-0" />
+      <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-center px-4 py-8">
         <div className="mb-5 flex items-center gap-3">

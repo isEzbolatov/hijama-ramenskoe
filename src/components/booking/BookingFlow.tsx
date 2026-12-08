@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { AmbientOliveBackdrop } from "@/components/AmbientOliveBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
 import { initTelegramWebApp, type TelegramPrefill } from "@/lib/telegram-webapp";
 import { BookingForm } from "./BookingForm";
@@ -45,7 +46,7 @@ export function BookingFlow({ master }: BookingFlowProps) {
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-[#F4F5EE]">
-      <div aria-hidden="true" className="branja-ambient pointer-events-none fixed inset-0" />
+      <AmbientOliveBackdrop />
 
       <main className="relative z-10 mx-auto w-full max-w-[440px] px-4 pb-24 pt-5">
         <header className="flex items-center justify-between gap-3">
