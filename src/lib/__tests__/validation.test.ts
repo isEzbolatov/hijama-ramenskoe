@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildWhatsappLink, normalizePhone } from "@/lib/phone";
+import { buildWhatsappLink, formatPhoneInput, normalizePhone } from "@/lib/phone";
+import { buildVisitOrdinalMap } from "@/components/admin/admin-types";
 import {
   blockedSlotInputSchema,
   createBookingSchema,
@@ -18,6 +19,39 @@ describe("phone & validation schemas", () => {
 
     const wa = buildWhatsappLink("9165551234", "Ассаляму алейкум");
     expect(wa).toMatch(/^https:\/\/wa\.me\/79165551234\?text=/);
+
+    expect(normalizePhone("+375 29 123-45-67")).toBe("+375291234567");
+    expect(formatPhoneInput("+7 9165553535", "+7 ")).toBe("+7 916 555-35-35");
+    expect(formatPhoneInput("+7 89165553535", "+7 ")).toBe("+7 916 555-35-35");
+    expect(formatPhoneInput("+7 +375291234567", "+7 ")).toBe("+375291234567");
+    expect(formatPhoneInput("+9", "+")).toBe("+9");
+    expect(formatPhoneInput("+996555123456", "+99655512345")).toBe("+996555123456");
+    expect(formatPhoneInput("9", "")).toBe("+7 9");
+    expect(formatPhoneInput("+7", "+7 ")).toBe("+7");
+
+    const ord = buildVisitOrdinalMap([
+      {
+        id: "c", clientName: "A", clientPhone: "+79161112233", contactChannel: "WHATSAPP",
+        telegramUsername: null, comment: null, status: "CANCELLED_BY_MASTER",
+        startAtIso: "2026-12-01T10:00:00.000Z", endAtIso: "2026-12-01T11:00:00.000Z",
+        service: { id: "s", title: "Хиджама", durationMinutes: 60 }
+      },
+      {
+        id: "b2", clientName: "A", clientPhone: "8 (916) 111-22-33", contactChannel: "WHATSAPP",
+        telegramUsername: null, comment: null, status: "CONFIRMED",
+        startAtIso: "2026-12-09T10:00:00.000Z", endAtIso: "2026-12-09T11:00:00.000Z",
+        service: { id: "s", title: "Хиджама", durationMinutes: 60 }
+      },
+      {
+        id: "b1", clientName: "A", clientPhone: "+79161112233", contactChannel: "WHATSAPP",
+        telegramUsername: null, comment: null, status: "CONFIRMED",
+        startAtIso: "2026-12-05T10:00:00.000Z", endAtIso: "2026-12-05T11:00:00.000Z",
+        service: { id: "s", title: "Массаж", durationMinutes: 60 }
+      }
+    ]);
+    expect(ord.get("b1")).toBe(1);
+    expect(ord.get("b2")).toBe(2);
+    expect(ord.has("c")).toBe(false);
   });
 
   it("validates scheduleDaySchema boundaries including 1440 and break pairing", () => {

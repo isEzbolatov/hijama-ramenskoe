@@ -91,6 +91,15 @@ export function formatBookingParts(iso: string, timezone: string) {
   return { time, day, full: `${day}, ${time}` };
 }
 
+export function formatTimeRange(startAtIso: string, endAtIso: string, timezone: string): string {
+  const fmt = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  return `${fmt.format(new Date(startAtIso))}–${fmt.format(new Date(endAtIso))}`;
+}
+
 export function formatLongDateRu(dateStr: string): string {
   const d = new Date(`${dateStr}T12:00:00Z`);
   const formatted = new Intl.DateTimeFormat("ru-RU", {
@@ -145,6 +154,22 @@ export function getClientHistory(
       return itemPhone === targetPhone;
     })
     .sort((a, b) => new Date(b.startAtIso).getTime() - new Date(a.startAtIso).getTime());
+}
+
+export function buildVisitOrdinalMap(allBookings: AdminBookingItem[]): Map<string, number> {
+  const countsByPhone = new Map<string, number>();
+  const ordinals = new Map<string, number>();
+  const activeSorted = allBookings
+    .filter((b) => b.status === "NEW" || b.status === "CONFIRMED")
+    .sort((a, b) => new Date(a.startAtIso).getTime() - new Date(b.startAtIso).getTime());
+
+  for (const b of activeSorted) {
+    const key = normalizePhone(b.clientPhone) ?? b.clientPhone;
+    const next = (countsByPhone.get(key) ?? 0) + 1;
+    countsByPhone.set(key, next);
+    ordinals.set(b.id, next);
+  }
+  return ordinals;
 }
 
 export function pluralRu(count: number, one: string, few: string, many: string): string {

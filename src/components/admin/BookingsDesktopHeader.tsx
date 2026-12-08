@@ -67,7 +67,7 @@ export function BookingsDesktopHeader({
           type="button"
           aria-label="Предыдущая неделя"
           onClick={() => onShiftWeek(-7)}
-          className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#26310E]/10 bg-[#F4F5EE] text-[#1F2612] hover:bg-[#EAECE0]"
+          className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#26310E]/10 bg-[#F4F5EE] text-[#1F2612] transition hover:bg-[#EAECE0] active:scale-95"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -80,7 +80,7 @@ export function BookingsDesktopHeader({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectDate(d.dateStr)}
-                className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border text-xs font-semibold transition ${
+                className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border text-xs font-semibold transition active:scale-[0.96] ${
                   active
                     ? "border-[#334014] bg-[#334014] text-white"
                     : "border-[#26310E]/8 bg-[#F4F5EE] text-[#4E553D] hover:bg-[#EAECE0] hover:text-[#1F2612]"
@@ -97,7 +97,7 @@ export function BookingsDesktopHeader({
           type="button"
           aria-label="Следующая неделя"
           onClick={() => onShiftWeek(7)}
-          className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#26310E]/10 bg-[#F4F5EE] text-[#1F2612] hover:bg-[#EAECE0]"
+          className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#26310E]/10 bg-[#F4F5EE] text-[#1F2612] transition hover:bg-[#EAECE0] active:scale-95"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

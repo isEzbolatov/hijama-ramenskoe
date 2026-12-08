@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { PhoneInputField } from "@/components/PhoneInputField";
 import { triggerHaptic, type TelegramPrefill } from "@/lib/telegram-webapp";
 import { createBookingSchema } from "@/lib/validation";
 import { ServiceThumb } from "./ServicePicker";
@@ -44,7 +45,7 @@ export function BookingForm({ slug, service, selectedSlot, tgPrefill, onSlotConf
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
       clientName: tgPrefill.firstName,
-      clientPhone: "",
+      clientPhone: "+7 ",
       contactChannel: tgPrefill.isMiniApp ? "TELEGRAM" : "WHATSAPP",
       comment: ""
     }
@@ -93,6 +94,8 @@ export function BookingForm({ slug, service, selectedSlot, tgPrefill, onSlotConf
   });
 
   const activeChannel = watch("contactChannel");
+  const watchedPhone = watch("clientPhone");
+  const phoneField = register("clientPhone");
 
   return (
     <motion.form
@@ -134,17 +137,19 @@ export function BookingForm({ slug, service, selectedSlot, tgPrefill, onSlotConf
       </div>
 
       <div>
-        <label htmlFor="clientPhone" className="mb-1.5 block text-xs font-semibold text-[#36401E]">
-          Телефон
-        </label>
-        <input
+        <PhoneInputField
           id="clientPhone"
-          type="tel"
-          inputMode="tel"
-          placeholder="+7 (999) 123-45-67"
+          label="Телефон"
+          inputRef={phoneField.ref}
+          name={phoneField.name}
+          onBlur={phoneField.onBlur}
           autoComplete="tel"
-          {...register("clientPhone")}
-          className="min-h-[46px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-4 text-base text-[#1F2612] placeholder:text-[#555C44] transition focus:border-[#334014] focus:bg-white focus:outline-none sm:text-sm"
+          value={watchedPhone}
+          onValueChange={(formatted) =>
+            setValue("clientPhone", formatted, { shouldDirty: true, shouldValidate: Boolean(errors.clientPhone) })
+          }
+          labelClassName="mb-1.5 block text-xs font-semibold text-[#36401E]"
+          inputClassName="min-h-[46px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-4 text-base text-[#1F2612] placeholder:text-[#555C44] tabular-nums transition focus:border-[#334014] focus:bg-white focus:outline-none sm:text-sm"
         />
         {errors.clientPhone && <p className="mt-1 text-xs font-semibold text-[#9E2A1E]">{errors.clientPhone.message}</p>}
       </div>

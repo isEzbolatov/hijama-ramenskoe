@@ -1,14 +1,16 @@
 "use client";
 
+import { PhoneInputField } from "@/components/PhoneInputField";
 import type { AdminServiceItem, ContactChannel } from "./admin-types";
-
-export const BASE_HOURS = Array.from({ length: 17 }, (_, i) => `${String(i + 7).padStart(2, "0")}:00`);
+import { HourPickerField } from "./HourPickerField";
 
 export interface QuickBookFieldsProps {
   activeServices: AdminServiceItem[];
   serviceId: string;
   date: string;
   hourLabel: string;
+  availableHours: string[];
+  hoursEmptyLabel?: string;
   clientName: string;
   clientPhone: string;
   contactChannel: ContactChannel;
@@ -23,10 +25,6 @@ export interface QuickBookFieldsProps {
 }
 
 export function QuickBookFields(p: QuickBookFieldsProps) {
-  const hourOptions = BASE_HOURS.includes(p.hourLabel)
-    ? BASE_HOURS
-    : [...BASE_HOURS, p.hourLabel].sort();
-
   return (
     <>
       <div>
@@ -40,7 +38,7 @@ export function QuickBookFields(p: QuickBookFieldsProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => p.onServiceChange(srv.id)}
-                className={`min-h-[40px] cursor-pointer truncate rounded-2xl border px-2 text-xs font-semibold transition ${
+                className={`min-h-[40px] cursor-pointer truncate rounded-2xl border px-2 text-xs font-semibold transition active:scale-[0.96] ${
                   active
                     ? "border-[#334014] bg-[#334014] text-white"
                     : "border-[#26310E]/12 bg-[#F4F5EE] text-[#1F2612] hover:bg-[#EAECE0]"
@@ -54,29 +52,24 @@ export function QuickBookFields(p: QuickBookFieldsProps) {
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
-        <label className="text-xs font-semibold text-[#36401E]">
+        <label className="block text-xs font-semibold text-[#36401E]">
           Дата
           <input
             type="date"
             value={p.date}
             onChange={(e) => p.onDateChange(e.target.value)}
-            className="mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612] focus:border-[#334014] focus:bg-white focus:outline-none"
+            className="mt-1 h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612] focus:border-[#334014] focus:bg-white focus:outline-none"
           />
         </label>
-        <label className="text-xs font-semibold text-[#36401E]">
-          Час начала
-          <select
+        <div>
+          <span className="block text-xs font-semibold text-[#36401E]">Время</span>
+          <HourPickerField
             value={p.hourLabel}
-            onChange={(e) => p.onHourChange(e.target.value)}
-            className="mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-white px-3 text-xs font-semibold text-[#1F2612] tabular-nums focus:border-[#334014] focus:outline-none"
-          >
-            {hourOptions.map((h) => (
-              <option key={h} value={h}>
-                {h}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={p.availableHours}
+            emptyLabel={p.hoursEmptyLabel}
+            onChange={p.onHourChange}
+          />
+        </div>
       </div>
 
       <div>
@@ -93,20 +86,12 @@ export function QuickBookFields(p: QuickBookFieldsProps) {
         />
       </div>
 
-      <div>
-        <label htmlFor="quick-client-phone" className="mb-1 block text-xs font-semibold text-[#36401E]">
-          Телефон
-        </label>
-        <input
-          id="quick-client-phone"
-          type="tel"
-          inputMode="tel"
-          value={p.clientPhone}
-          onChange={(e) => p.onClientPhoneChange(e.target.value)}
-          placeholder="+7 (999) 123-45-67"
-          className="min-h-[44px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3.5 text-sm text-[#1F2612] placeholder:text-[#555C44] focus:border-[#334014] focus:bg-white focus:outline-none"
-        />
-      </div>
+      <PhoneInputField
+        id="quick-client-phone"
+        label="Телефон"
+        value={p.clientPhone}
+        onValueChange={p.onClientPhoneChange}
+      />
 
       <div className="grid grid-cols-3 gap-1.5">
         {(["WHATSAPP", "PHONE", "TELEGRAM"] as ContactChannel[]).map((ch) => (
@@ -115,7 +100,7 @@ export function QuickBookFields(p: QuickBookFieldsProps) {
             type="button"
             aria-pressed={p.contactChannel === ch}
             onClick={() => p.onChannelChange(ch)}
-            className={`min-h-[38px] cursor-pointer rounded-full border text-xs font-semibold transition ${
+            className={`min-h-[38px] cursor-pointer rounded-full border text-xs font-semibold transition active:scale-[0.96] ${
               p.contactChannel === ch
                 ? "border-[#334014] bg-[#334014] text-white"
                 : "border-[#26310E]/12 bg-[#F4F5EE] text-[#1F2612]"
@@ -156,56 +141,55 @@ export function QuickBlockFields(p: QuickBlockFieldsProps) {
   return (
     <>
       <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F4F5EE] p-1">
-        <button
-          type="button"
-          aria-pressed={!p.blockFullDay}
-          onClick={() => p.onFullDayChange(false)}
-          className={`min-h-[38px] cursor-pointer rounded-full text-xs font-semibold ${
-            !p.blockFullDay ? "bg-[#334014] text-white" : "text-[#4E553D]"
-          }`}
-        >
-          Интервал часов
-        </button>
-        <button
-          type="button"
-          aria-pressed={p.blockFullDay}
-          onClick={() => p.onFullDayChange(true)}
-          className={`min-h-[38px] cursor-pointer rounded-full text-xs font-semibold ${
-            p.blockFullDay ? "bg-[#334014] text-white" : "text-[#4E553D]"
-          }`}
-        >
-          Весь день
-        </button>
+        {[
+          { full: false, label: "Интервал часов" },
+          { full: true, label: "Весь день" }
+        ].map((item) => {
+          const active = p.blockFullDay === item.full;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              aria-pressed={active}
+              onClick={() => p.onFullDayChange(item.full)}
+              className={`min-h-[38px] cursor-pointer rounded-full text-xs font-semibold transition-all duration-200 ease-out active:scale-[0.97] ${
+                active ? "bg-[#334014] text-white shadow-sm" : "text-[#4E553D] hover:text-[#1F2612]"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-        <label className="text-xs font-semibold text-[#36401E]">
+        <label className="block text-xs font-semibold text-[#36401E]">
           Дата
           <input
             type="date"
             value={p.date}
             onChange={(e) => p.onDateChange(e.target.value)}
-            className="mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612]"
+            className="mt-1 h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612]"
           />
         </label>
         {!p.blockFullDay && (
           <>
-            <label className="text-xs font-semibold text-[#36401E]">
+            <label className="block text-xs font-semibold text-[#36401E]">
               С
               <input
                 type="time"
                 value={p.hourLabel}
                 onChange={(e) => p.onStartChange(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612]"
+                className="mt-1 h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612]"
               />
             </label>
-            <label className="text-xs font-semibold text-[#36401E]">
+            <label className="block text-xs font-semibold text-[#36401E]">
               До
               <input
                 type="time"
                 value={p.blockEndHour}
                 onChange={(e) => p.onEndChange(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612]"
+                className="mt-1 h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612]"
               />
             </label>
           </>

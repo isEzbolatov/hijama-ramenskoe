@@ -91,7 +91,7 @@ export function BookingsMobileHeader({
           type="button"
           onClick={handleCopyLink}
           aria-label="Скопировать ссылку на витрину записи"
-          className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 text-xs font-semibold text-white transition hover:bg-white/20"
+          className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 text-xs font-semibold text-white transition hover:bg-white/20 active:scale-95"
         >
           {copied ? (
             <>
@@ -141,7 +141,7 @@ export function BookingsMobileHeader({
           type="button"
           aria-label="Предыдущая неделя"
           onClick={() => onShiftWeek(-7)}
-          className="flex h-11 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/8 text-white/85 transition hover:bg-white/16"
+          className="flex h-11 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/8 text-white/85 transition hover:bg-white/16 active:scale-95"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -155,7 +155,7 @@ export function BookingsMobileHeader({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectDate(d.dateStr)}
-                className={`flex h-13 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[15px] text-[11px] transition ${
+                className={`flex h-13 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[15px] text-[11px] transition active:scale-95 ${
                   active
                     ? "bg-white text-[#26310E] shadow-md"
                     : d.isOff
@@ -181,7 +181,7 @@ export function BookingsMobileHeader({
           type="button"
           aria-label="Следующая неделя"
           onClick={() => onShiftWeek(7)}
-          className="flex h-11 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/8 text-white/85 transition hover:bg-white/16"
+          className="flex h-11 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white/8 text-white/85 transition hover:bg-white/16 active:scale-95"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

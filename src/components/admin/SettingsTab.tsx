@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -40,8 +41,7 @@ interface SettingsFormValues {
 }
 
 const COMMON_TIMEZONES = ["Europe/Moscow", "Europe/Samara", "Asia/Yekaterinburg", "Asia/Novosibirsk", "Asia/Almaty", "Asia/Bishkek", "Asia/Tashkent", "Europe/Minsk"];
-const INPUT_CLS = "mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3.5 text-xs font-medium text-[#1F2612] placeholder:text-[#555C44] focus:border-[#334014] focus:bg-white focus:outline-none";
-const SELECT_CLS = "mt-1 min-h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-white px-3.5 text-xs font-medium text-[#1F2612] focus:border-[#334014] focus:outline-none";
+const INPUT_CLS = "mt-1 h-[42px] w-full rounded-2xl border border-[#26310E]/14 bg-[#F4F5EE] px-3.5 text-xs font-medium text-[#1F2612] placeholder:text-[#555C44] focus:border-[#334014] focus:bg-white focus:outline-none";
 
 function parsePrepTopics(raw: unknown): PrepTopic[] {
   if (!Array.isArray(raw)) return [];
@@ -79,7 +79,7 @@ export function SettingsTab({ slug }: { slug: string }) {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const onUnauth = () => router.push("/admin/login");
 
-  const { register, control, handleSubmit, reset, watch, formState } = useForm<SettingsFormValues>({
+  const { register, control, handleSubmit, reset, watch, setValue, formState } = useForm<SettingsFormValues>({
     defaultValues: {
       displayName: "", city: "", addressNote: "", phone: "", whatsappPhone: "",
       telegramUsername: "", telegramChatId: "", timezone: "Europe/Moscow",
@@ -143,34 +143,59 @@ export function SettingsTab({ slug }: { slug: string }) {
         {!settingsQuery.isLoading && !settingsQuery.isError && (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#36401E]">Имя / кабинет<input {...register("displayName")} className={INPUT_CLS} /></label>
-              <label className="text-xs font-semibold text-[#36401E]">Город<input {...register("city")} className={INPUT_CLS} /></label>
+              <label className="block text-xs font-semibold text-[#36401E]">Имя / кабинет<input {...register("displayName")} className={INPUT_CLS} /></label>
+              <label className="block text-xs font-semibold text-[#36401E]">Город<input {...register("city")} className={INPUT_CLS} /></label>
             </div>
             <label className="block text-xs font-semibold text-[#36401E]">Адрес / ориентир<input {...register("addressNote")} className={INPUT_CLS} /></label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#36401E]">Телефон<input {...register("phone")} className={INPUT_CLS} /></label>
-              <label className="text-xs font-semibold text-[#36401E]">WhatsApp номер<input {...register("whatsappPhone")} className={INPUT_CLS} /></label>
+              <label className="block text-xs font-semibold text-[#36401E]">Телефон<input {...register("phone")} className={INPUT_CLS} /></label>
+              <label className="block text-xs font-semibold text-[#36401E]">WhatsApp номер<input {...register("whatsappPhone")} className={INPUT_CLS} /></label>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#36401E]">Telegram username<input {...register("telegramUsername")} placeholder="@username" className={INPUT_CLS} /></label>
-              <label className="text-xs font-semibold text-[#36401E]">
+              <label className="block text-xs font-semibold text-[#36401E]">Telegram username<input {...register("telegramUsername")} placeholder="@username" className={INPUT_CLS} /></label>
+              <label className="block text-xs font-semibold text-[#36401E]">
                 Telegram Chat ID для уведомлений
                 <input {...register("telegramChatId")} placeholder="Например: 123456789" className={INPUT_CLS} />
                 <span className="mt-1 block text-xs font-normal text-[#4E553D]">Откройте бота и отправьте /start — бот пришлёт ваш Chat ID.</span>
               </label>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[#36401E]">
+              <label className="block text-xs font-semibold text-[#36401E]">
                 Часовой пояс (IANA)
                 <input {...register("timezone")} list="iana-tz-list" className={INPUT_CLS} />
                 <datalist id="iana-tz-list">{COMMON_TIMEZONES.map((tz) => <option key={tz} value={tz} />)}</datalist>
               </label>
-              <label className="text-xs font-semibold text-[#36401E]">
-                Шаг сетки слотов
-                <select {...register("slotStepMinutes", { valueAsNumber: true })} className={SELECT_CLS}>
-                  {stepOptions.map((step) => <option key={step} value={step}>{step} мин</option>)}
-                </select>
-              </label>
+              <div>
+                <span className="block text-xs font-semibold text-[#36401E]">Шаг сетки слотов</span>
+                <div role="group" aria-label="Шаг сетки слотов" className="mt-1 flex gap-1 rounded-full bg-[#F4F5EE] p-1">
+                  {stepOptions.map((step) => {
+                    const active = currentStep === step;
+                    return (
+                      <button
+                        key={step}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setValue("slotStepMinutes", step, { shouldDirty: true, shouldValidate: true })}
+                        className={`relative min-h-[34px] flex-1 cursor-pointer whitespace-nowrap rounded-full px-2 text-xs font-semibold tabular-nums transition active:scale-[0.96] ${
+                          active
+                            ? "text-white"
+                            : "text-[#4E553D] hover:text-[#1F2612]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="settings-step-pill"
+                            transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                            className="absolute inset-0 rounded-full bg-[#334014] shadow-sm"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="relative z-10">{step} мин</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
             <div className="space-y-3 border-t border-[#26310E]/10 pt-3.5">
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1F2612]">
@@ -202,7 +227,7 @@ export function SettingsTab({ slug }: { slug: string }) {
         )}
         {formError && <p role="alert" className="text-xs font-semibold text-[#8E291C]">{formError}</p>}
         {savedMsg && <p className="text-xs font-semibold text-[#2E3E10]">{savedMsg}</p>}
-        <button type="submit" disabled={saveMutation.isPending || settingsQuery.isLoading || settingsQuery.isError} className="min-h-[48px] w-full cursor-pointer rounded-full bg-[#334014] px-5 text-xs font-semibold text-white transition hover:bg-[#26310E] disabled:opacity-50">
+        <button type="submit" disabled={saveMutation.isPending || settingsQuery.isLoading || settingsQuery.isError} className="min-h-[48px] w-full cursor-pointer rounded-full bg-[#334014] px-5 text-xs font-semibold text-white transition hover:bg-[#26310E] active:scale-[0.985] disabled:opacity-50">
           {saveMutation.isPending ? "Сохранение..." : "Сохранить настройки"}
         </button>
       </form>

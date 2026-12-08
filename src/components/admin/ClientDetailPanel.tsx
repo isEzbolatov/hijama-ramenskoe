@@ -117,7 +117,7 @@ export function ClientDetailPanel({
             type="button"
             disabled={isPending}
             onClick={() => onConfirm(booking.id)}
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#334014] px-4 text-xs font-semibold text-white shadow-[0_12px_22px_-10px_rgba(38,49,14,0.45)] transition hover:bg-[#26310E] disabled:opacity-50"
+            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#334014] px-4 text-xs font-semibold text-white shadow-[0_12px_22px_-10px_rgba(38,49,14,0.45)] transition hover:bg-[#26310E] active:scale-[0.98] disabled:opacity-50"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             Подтвердить запись
@@ -129,7 +129,7 @@ export function ClientDetailPanel({
             href={contact.href}
             target={contact.external ? "_blank" : undefined}
             rel={contact.external ? "noopener noreferrer" : undefined}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#26310E]/12 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612] transition hover:bg-[#EAECE0]"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#26310E]/12 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612] transition hover:bg-[#EAECE0] active:scale-[0.97]"
           >
             <MessageCircle className="h-3.5 w-3.5 text-[#334014]" aria-hidden="true" />
             <span className="truncate">{contact.label}</span>
@@ -138,7 +138,7 @@ export function ClientDetailPanel({
 
           <a
             href={`tel:${booking.clientPhone}`}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#26310E]/12 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612] transition hover:bg-[#EAECE0]"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#26310E]/12 bg-[#F4F5EE] px-3 text-xs font-semibold text-[#1F2612] transition hover:bg-[#EAECE0] active:scale-[0.97]"
           >
             <Phone className="h-3.5 w-3.5 text-[#334014]" aria-hidden="true" />
             Позвонить
@@ -150,7 +150,7 @@ export function ClientDetailPanel({
             type="button"
             disabled={isPending}
             onClick={() => onCancel(booking.id)}
-            className="flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#F0C8C1] bg-[#FCEEEC] px-4 text-xs font-semibold text-[#8E291C] transition hover:bg-[#F8DFDA] disabled:opacity-50"
+            className="flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#F0C8C1] bg-[#FCEEEC] px-4 text-xs font-semibold text-[#8E291C] transition hover:bg-[#F8DFDA] active:scale-[0.98] disabled:opacity-50"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Отменить запись

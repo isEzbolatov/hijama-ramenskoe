@@ -144,7 +144,7 @@ export function SlotCalendar({ slug, serviceId, selectedSlot, onSelectSlot }: Sl
               </span>
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {activeDay.slots.length > 0 ? (
                 <motion.div
                   key={activeDay.date}

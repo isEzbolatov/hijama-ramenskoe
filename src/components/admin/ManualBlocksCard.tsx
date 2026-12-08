@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Ban, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
@@ -115,26 +116,35 @@ export function ManualBlocksCard({ timezone }: { timezone: string }) {
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F4F5EE] p-1">
-          <button
-            type="button"
-            aria-pressed={fullDay}
-            onClick={() => setFullDay(true)}
-            className={`min-h-[40px] cursor-pointer rounded-full text-xs font-semibold transition ${
-              fullDay ? "bg-[#334014] text-white" : "text-[#4E553D] hover:text-[#1F2612]"
-            }`}
-          >
-            Весь день
-          </button>
-          <button
-            type="button"
-            aria-pressed={!fullDay}
-            onClick={() => setFullDay(false)}
-            className={`min-h-[40px] cursor-pointer rounded-full text-xs font-semibold transition ${
-              !fullDay ? "bg-[#334014] text-white" : "text-[#4E553D] hover:text-[#1F2612]"
-            }`}
-          >
-            Интервал часов
-          </button>
+          {(
+            [
+              { full: true, label: "Весь день" },
+              { full: false, label: "Интервал часов" }
+            ] as const
+          ).map((item) => {
+            const active = fullDay === item.full;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFullDay(item.full)}
+                className={`relative min-h-[40px] cursor-pointer rounded-full text-xs font-semibold transition active:scale-[0.97] ${
+                  active ? "text-white" : "text-[#4E553D] hover:text-[#1F2612]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="blocks-mode-pill"
+                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-[#334014]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { ArrowLeftRight, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -52,11 +53,13 @@ export function DevModeSwitcher({ mode, clientSlug }: DevModeSwitcherProps) {
           {errorMsg}
         </p>
       )}
-      <button
+      <motion.button
         type="button"
         disabled={loading}
+        whileHover={{ y: -1 }}
+        whileTap={{ scale: 0.96 }}
         onClick={handleSwitch}
-        className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-[#26310E]/14 bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#1F2612] shadow-[0_14px_30px_-12px_rgba(31,38,18,0.28)] backdrop-blur-md transition hover:bg-[#EAECE0] disabled:opacity-60"
+        className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-[#26310E]/14 bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#1F2612] shadow-[0_14px_30px_-12px_rgba(31,38,18,0.28)] backdrop-blur-md transition-colors hover:bg-[#EAECE0] disabled:opacity-60"
       >
         <span className="rounded-full bg-[#334014] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">
           DEV
@@ -72,7 +75,7 @@ export function DevModeSwitcher({ mode, clientSlug }: DevModeSwitcherProps) {
             Витрина клиента
           </>
         )}
-      </button>
+      </motion.button>
     </div>
   );
 }
