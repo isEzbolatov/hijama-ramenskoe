@@ -6,66 +6,91 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  useVelocity
+  type MotionValue
 } from "framer-motion";
 import Image from "next/image";
 
+function softParallax(scroll: number, rate: number, maxShift: number): number {
+  const clamped = Math.max(0, scroll);
+  return -maxShift * Math.tanh((clamped * rate) / maxShift);
+}
+
+function useOliveBranchMotion(
+  leadY: MotionValue<number>,
+  tailY: MotionValue<number>,
+  prefersReduced: boolean | null,
+  cfg: { rate: number; maxShift: number; breezeShift: number; swayAmp: number; swayFreq: number; breezeRot: number }
+) {
+  const y = useTransform<number, number>([leadY, tailY], ([lead, tail]) => {
+    if (prefersReduced) return 0;
+    const breeze = Math.tanh((lead - tail) / 140);
+    return softParallax(lead, cfg.rate, cfg.maxShift) - breeze * cfg.breezeShift;
+  });
+
+  const rotate = useTransform<number, number>([leadY, tailY], ([lead, tail]) => {
+    if (prefersReduced) return 0;
+    const breeze = Math.tanh((lead - tail) / 140);
+    return Math.sin(Math.max(0, lead) * cfg.swayFreq) * cfg.swayAmp + breeze * cfg.breezeRot;
+  });
+
+  return { y, rotate };
+}
+
 /**
  * Dynamic ambient background for all public booking and admin screens.
- * Combines a warm non-monotone sunlit plaster wash with parallax olive-branch
- * shadows that gently drift and breeze-rustle on vertical scroll/swipe.
+ * Locked to `h-lvh` so mobile address-bar collapse never jumps branch positions,
+ * and driven by dual-spring scroll lag for smooth velocity-spike-free rustling.
  */
 export function AmbientOliveBackdrop() {
   const prefersReduced = useReducedMotion();
   const { scrollY } = useScroll();
-  const scrollVelocity = useVelocity(scrollY);
 
-  const smoothScrollY = useSpring(scrollY, {
-    stiffness: 165,
-    damping: 24,
-    mass: 0.35
+  const leadY = useSpring(scrollY, { stiffness: 135, damping: 24, mass: 0.4 });
+  const tailY = useSpring(scrollY, { stiffness: 48, damping: 14, mass: 0.95 });
+
+  const glowY = useTransform(leadY, (y) => (prefersReduced ? 0 : softParallax(y, 0.08, 84)));
+
+  const topMotion = useOliveBranchMotion(leadY, tailY, prefersReduced, {
+    rate: 0.22,
+    maxShift: 230,
+    breezeShift: 18,
+    swayAmp: 3.2,
+    swayFreq: 0.0055,
+    breezeRot: -4.2
   });
 
-  const clampedVelocity = useTransform(scrollVelocity, (v) =>
-    Math.max(-2400, Math.min(2400, v))
-  );
-
-  // Underdamped spring gives a brief, organic rustle-and-settle when swiping.
-  const breeze = useSpring(clampedVelocity, {
-    stiffness: 85,
-    damping: 11,
-    mass: 0.85
+  const midLeftMotion = useOliveBranchMotion(leadY, tailY, prefersReduced, {
+    rate: 0.28,
+    maxShift: 270,
+    breezeShift: 22,
+    swayAmp: -3.6,
+    swayFreq: 0.006,
+    breezeRot: 4.8
   });
 
-  const glowY = useTransform(smoothScrollY, (y) => (prefersReduced ? 0 : -Math.min(72, y * 0.06)));
+  const midRightMotion = useOliveBranchMotion(leadY, tailY, prefersReduced, {
+    rate: 0.26,
+    maxShift: 260,
+    breezeShift: 20,
+    swayAmp: 3.1,
+    swayFreq: 0.005,
+    breezeRot: -4.4
+  });
 
-  const topY = useTransform<number, number>([smoothScrollY, breeze], ([y, vel]) =>
-    prefersReduced ? 0 : -Math.min(120, y * 0.14) - vel * 0.011
-  );
-  const topRotate = useTransform<number, number>([smoothScrollY, breeze], ([y, vel]) =>
-    prefersReduced ? 0 : Math.sin(y * 0.0045) * 2.1 - vel * 0.0022
-  );
-
-  const midY = useTransform<number, number>([smoothScrollY, breeze], ([y, vel]) =>
-    prefersReduced ? 0 : -Math.min(180, y * 0.22) - vel * 0.014
-  );
-  const midRotate = useTransform<number, number>([smoothScrollY, breeze], ([y, vel]) =>
-    prefersReduced ? 0 : -Math.sin(y * 0.005) * 2.4 + vel * 0.0025
-  );
-
-  const bottomY = useTransform<number, number>([smoothScrollY, breeze], ([y, vel]) =>
-    prefersReduced ? 0 : -Math.min(150, y * 0.16) - vel * 0.012
-  );
-  const bottomRotate = useTransform<number, number>([smoothScrollY, breeze], ([y, vel]) =>
-    prefersReduced ? 0 : Math.sin(y * 0.004) * 2.2 + vel * 0.0023
-  );
+  const bottomMotion = useOliveBranchMotion(leadY, tailY, prefersReduced, {
+    rate: 0.24,
+    maxShift: 245,
+    breezeShift: 20,
+    swayAmp: 3.4,
+    swayFreq: 0.0045,
+    breezeRot: 4.5
+  });
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden select-none"
+      className="pointer-events-none fixed inset-x-0 top-0 h-lvh min-h-screen overflow-hidden select-none"
     >
-      {/* Non-monotone warm sunlit plaster + subtle sage/cedar atmospheric gradient */}
       <div
         className="absolute inset-0"
         style={{
@@ -85,45 +110,59 @@ export function AmbientOliveBackdrop() {
 
       {/* Top-right dappled olive canopy */}
       <motion.div
-        style={{ y: topY, rotate: topRotate, transformOrigin: "88% 12%" }}
-        className="absolute -right-5 -top-6 h-[290px] w-[274px] opacity-90 will-change-transform sm:-right-3 sm:-top-5 sm:h-[360px] sm:w-[340px] lg:h-[425px] lg:w-[400px]"
+        style={{ ...topMotion, transformOrigin: "82% 18%" }}
+        className="absolute -right-8 -top-9 h-[310px] w-[290px] opacity-90 will-change-transform sm:-right-6 sm:-top-8 sm:h-[380px] sm:w-[356px] lg:h-[440px] lg:w-[412px]"
       >
         <Image
           src="/visuals/olive-shadow-top.webp"
           alt=""
           fill
           priority
-          sizes="(max-width: 640px) 274px, 400px"
+          sizes="(max-width: 640px) 290px, 412px"
           className="object-contain object-right-top"
         />
       </motion.div>
 
-      {/* Subtle mid-left secondary depth branch visible while scrolling longer pages */}
+      {/* Upper-mid left drifting twig */}
       <motion.div
-        style={{ y: midY, rotate: midRotate, transformOrigin: "8% 35%" }}
-        className="absolute -left-14 top-[42%] h-[224px] w-[210px] opacity-45 will-change-transform sm:-left-10 sm:h-[276px] sm:w-[260px]"
+        style={{ ...midLeftMotion, transformOrigin: "18% 35%" }}
+        className="absolute -left-10 top-[260px] h-[215px] w-[248px] opacity-65 will-change-transform sm:-left-6 sm:top-[300px] sm:h-[260px] sm:w-[300px]"
       >
-        <div className="relative h-full w-full -scale-x-100 rotate-[20deg]">
+        <Image
+          src="/visuals/olive-shadow-twig.webp"
+          alt=""
+          fill
+          sizes="(max-width: 640px) 248px, 300px"
+          className="object-contain object-left"
+        />
+      </motion.div>
+
+      {/* Lower-mid right mirrored twig */}
+      <motion.div
+        style={{ ...midRightMotion, transformOrigin: "82% 35%" }}
+        className="absolute -right-12 top-[530px] h-[210px] w-[242px] opacity-60 will-change-transform sm:-right-8 sm:top-[580px] sm:h-[250px] sm:w-[288px]"
+      >
+        <div className="relative h-full w-full -scale-x-100 rotate-[12deg]">
           <Image
-            src="/visuals/olive-shadow-top.webp"
+            src="/visuals/olive-shadow-twig.webp"
             alt=""
             fill
-            sizes="260px"
-            className="object-contain object-left-top"
+            sizes="(max-width: 640px) 242px, 288px"
+            className="object-contain object-left"
           />
         </div>
       </motion.div>
 
-      {/* Bottom-left sunlit olive branch */}
+      {/* Bottom-left sunlit olive canopy */}
       <motion.div
-        style={{ y: bottomY, rotate: bottomRotate, transformOrigin: "12% 88%" }}
-        className="absolute -bottom-12 -left-5 h-[284px] w-[260px] opacity-85 will-change-transform sm:-bottom-10 sm:-left-3 sm:h-[360px] sm:w-[330px] lg:h-[425px] lg:w-[390px]"
+        style={{ ...bottomMotion, transformOrigin: "18% 82%" }}
+        className="absolute -bottom-12 -left-8 h-[300px] w-[278px] opacity-90 will-change-transform sm:-left-6 sm:h-[365px] sm:w-[338px] lg:h-[420px] lg:w-[390px]"
       >
         <Image
           src="/visuals/olive-shadow-bottom.webp"
           alt=""
           fill
-          sizes="(max-width: 640px) 260px, 390px"
+          sizes="(max-width: 640px) 278px, 390px"
           className="object-contain object-left-bottom"
         />
       </motion.div>
