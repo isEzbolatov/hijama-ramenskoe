@@ -20,6 +20,8 @@ import { buildDayTimeline } from "./day-timeline";
 
 interface BookingsTabProps {
   master: AdminMasterHeader;
+  mobileSheetOpen: boolean;
+  onMobileSheetOpenChange: (open: boolean) => void;
   onQuickAction: (preset: QuickActionPreset) => void;
 }
 
@@ -29,7 +31,7 @@ function getWeekMonday(dateStr: string): string {
   return addCalendarDays(dateStr, -(isoDow - 1));
 }
 
-export function BookingsTab({ master, onQuickAction }: BookingsTabProps) {
+export function BookingsTab({ master, mobileSheetOpen, onMobileSheetOpenChange, onQuickAction }: BookingsTabProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const onUnauth = () => router.push("/admin/login");
@@ -41,7 +43,6 @@ export function BookingsTab({ master, onQuickAction }: BookingsTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
-  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [pendingIds, setPendingIds] = useState<Record<string, boolean>>({});
   const [pendingBlockIds, setPendingBlockIds] = useState<Record<string, boolean>>({});
@@ -168,14 +169,22 @@ export function BookingsTab({ master, onQuickAction }: BookingsTabProps) {
     return allBookings[0] ?? null;
   }, [allBookings, selectedBookingId, dayTimeline.rows]);
 
+  const isMobileDialogOpen = mobileSheetOpen && Boolean(activeBooking);
+
   useEffect(() => {
-    if (!mobileSheetOpen) return;
+    if (mobileSheetOpen && !activeBooking) {
+      onMobileSheetOpenChange(false);
+    }
+  }, [mobileSheetOpen, activeBooking, onMobileSheetOpenChange]);
+
+  useEffect(() => {
+    if (!isMobileDialogOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileSheetOpen(false);
+      if (e.key === "Escape") onMobileSheetOpenChange(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mobileSheetOpen]);
+  }, [isMobileDialogOpen, onMobileSheetOpenChange]);
 
   function handleSelectDate(d: string) {
     setSelectedDate(d);
@@ -311,7 +320,7 @@ export function BookingsTab({ master, onQuickAction }: BookingsTabProps) {
               pendingBlockIds={pendingBlockIds}
               onSelectBooking={(b) => {
                 setSelectedBookingId(b.id);
-                setMobileSheetOpen(true);
+                onMobileSheetOpenChange(true);
               }}
               onConfirm={(id) => statusMutation.mutate({ id, status: "CONFIRMED" })}
               onRemoveBlock={(id) => deleteBlockMutation.mutate(id)}
@@ -338,18 +347,18 @@ export function BookingsTab({ master, onQuickAction }: BookingsTabProps) {
         </aside>
       </div>
 
-      {mobileSheetOpen && activeBooking && (
+      {isMobileDialogOpen && activeBooking && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Карточка клиента"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#181F0B]/48 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#181F0B]/48 backdrop-blur-[2px] sm:items-center sm:p-4 lg:hidden"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileSheetOpen(false);
+            if (e.target === e.currentTarget) onMobileSheetOpenChange(false);
           }}
         >
-          <div className="max-h-[88dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[30px] bg-white p-5 pb-7 shadow-2xl">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#D7DACB]" />
+          <div className="max-h-[88dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[30px] bg-white p-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[28px] sm:pb-6">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#D7DACB] sm:hidden" />
             <ClientDetailPanel
               booking={activeBooking}
               allBookings={allBookings}
@@ -357,7 +366,7 @@ export function BookingsTab({ master, onQuickAction }: BookingsTabProps) {
               isPending={Boolean(pendingIds[activeBooking.id])}
               onConfirm={(id) => statusMutation.mutate({ id, status: "CONFIRMED" })}
               onCancel={(id) => statusMutation.mutate({ id, status: "CANCELLED_BY_MASTER" })}
-              onClose={() => setMobileSheetOpen(false)}
+              onClose={() => onMobileSheetOpenChange(false)}
             />
           </div>
         </div>

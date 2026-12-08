@@ -34,6 +34,7 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
+  const [detailSheetOpen, setDetailSheetOpen] = useState(false);
   const [quickPreset, setQuickPreset] = useState<QuickActionPreset>({ mode: "book" });
   const onUnauth = () => router.push("/admin/login");
 
@@ -50,7 +51,13 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
   const newBookingsCount = (bookingsBadgeQuery.data?.bookings ?? []).filter((b) => b.status === "NEW").length;
   const servicesList = servicesQuery.data?.services ?? [];
 
+  function handleTabChange(nextTab: AdminTab) {
+    setDetailSheetOpen(false);
+    setActiveTab(nextTab);
+  }
+
   function openQuickSheet(preset: QuickActionPreset) {
+    setDetailSheetOpen(false);
     setQuickPreset(preset);
     setQuickOpen(true);
   }
@@ -75,7 +82,7 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
     <div className="relative min-h-dvh overflow-x-clip bg-[#F4F5EE]">
       <div aria-hidden="true" className="branja-ambient pointer-events-none fixed inset-0" />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1320px] gap-6 px-3.5 pb-28 pt-4 sm:px-5 lg:px-6 lg:pb-10 lg:pt-6">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1320px] gap-6 px-3.5 pb-36 pt-4 sm:px-5 lg:px-6 lg:pb-10 lg:pt-6">
         {/* Desktop Deep-Olive Left Sidebar */}
         <aside className="forest-header-bg sticky top-6 hidden h-[calc(100dvh-3rem)] w-[248px] shrink-0 flex-col justify-between rounded-[28px] p-4 text-white shadow-[0_22px_44px_-22px_rgba(31,38,18,0.55)] lg:flex">
           <div className="space-y-5">
@@ -99,7 +106,7 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
                     key={id}
                     type="button"
                     aria-current={isActive ? "page" : undefined}
-                    onClick={() => setActiveTab(id)}
+                    onClick={() => handleTabChange(id)}
                     className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 text-xs font-semibold transition ${
                       isActive
                         ? "bg-white/16 text-white"
@@ -186,50 +193,59 @@ export function AdminDashboard({ master }: { master: AdminMasterHeader }) {
             </p>
           )}
 
-          {activeTab === "bookings" && <BookingsTab master={master} onQuickAction={openQuickSheet} />}
+          {activeTab === "bookings" && (
+            <BookingsTab
+              master={master}
+              mobileSheetOpen={detailSheetOpen}
+              onMobileSheetOpenChange={setDetailSheetOpen}
+              onQuickAction={openQuickSheet}
+            />
+          )}
           {activeTab === "schedule" && <ScheduleTab timezone={master.timezone} />}
           {activeTab === "services" && <ServicesTab />}
           {activeTab === "settings" && <SettingsTab slug={master.slug} />}
         </main>
       </div>
 
-      {/* Mobile Floating Thumb-First Bottom Dock + Cedar FAB */}
-      <div className="fixed inset-x-0 bottom-3 z-30 mx-auto flex max-w-[460px] items-center gap-2.5 px-3.5 lg:hidden">
-        <nav
-          aria-label="Нижняя навигация кабинета"
-          className="grid flex-1 grid-cols-4 rounded-full border border-[#26310E]/12 bg-white/95 p-1 shadow-[0_16px_34px_-12px_rgba(31,38,18,0.28)] backdrop-blur-md"
-        >
-          {TABS.map(({ id, mobileLabel, Icon }) => {
-            const isActive = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => setActiveTab(id)}
-                className={`relative flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition ${
-                  isActive ? "bg-[#334014] text-white" : "text-[#4E553D] hover:text-[#1F2612]"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{mobileLabel}</span>
-                {id === "bookings" && newBookingsCount > 0 && !isActive && (
-                  <span className="absolute right-3 top-1.5 h-2 w-2 rounded-full bg-[#8C5A3C]" />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+      {/* Mobile Floating Thumb-First Bottom Dock + Cedar FAB (hidden when any sheet is open) */}
+      {!quickOpen && !detailSheetOpen && (
+        <div className="fixed inset-x-0 bottom-3 z-30 mx-auto flex max-w-[460px] items-center gap-2.5 px-3.5 lg:hidden">
+          <nav
+            aria-label="Нижняя навигация кабинета"
+            className="grid flex-1 grid-cols-4 rounded-full border border-[#26310E]/12 bg-white/95 p-1 shadow-[0_16px_34px_-12px_rgba(31,38,18,0.28)] backdrop-blur-md"
+          >
+            {TABS.map(({ id, mobileLabel, Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => handleTabChange(id)}
+                  className={`relative flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition ${
+                    isActive ? "bg-[#334014] text-white" : "text-[#4E553D] hover:text-[#1F2612]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{mobileLabel}</span>
+                  {id === "bookings" && newBookingsCount > 0 && !isActive && (
+                    <span className="absolute right-3 top-1.5 h-2 w-2 rounded-full bg-[#8C5A3C]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-        <button
-          type="button"
-          aria-label="Быстро записать клиента или закрыть время"
-          onClick={() => openQuickSheet({ mode: "book" })}
-          className="flex h-[56px] w-[56px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#8C5A3C] text-white shadow-[0_14px_26px_-8px_rgba(140,90,60,0.58)] transition hover:bg-[#774B30] active:scale-95"
-        >
-          <Plus className="h-6 w-6" aria-hidden="true" />
-        </button>
-      </div>
+          <button
+            type="button"
+            aria-label="Быстро записать клиента или закрыть время"
+            onClick={() => openQuickSheet({ mode: "book" })}
+            className="flex h-[56px] w-[56px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#8C5A3C] text-white shadow-[0_14px_26px_-8px_rgba(140,90,60,0.58)] transition hover:bg-[#774B30] active:scale-95"
+          >
+            <Plus className="h-6 w-6" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <QuickActionSheet
         open={quickOpen}

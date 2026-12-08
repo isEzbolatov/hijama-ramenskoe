@@ -143,12 +143,12 @@ function QuickActionDialogInner({
       role="dialog"
       aria-modal="true"
       aria-label={mode === "book" ? "Быстрая запись клиента" : "Закрыть время"}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#181F0B]/48 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-[#181F0B]/48 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[30px] bg-white p-5 pb-7 shadow-2xl sm:rounded-[28px]">
+      <div className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[30px] bg-white p-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[28px] sm:pb-6">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#D7DACB] sm:hidden" />
 
         <div className="flex items-center justify-between gap-2">
